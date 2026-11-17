@@ -79,8 +79,14 @@ by chenile-gen's `make all`.
 
 The [Chenile plugin for Claude](https://github.com/ajapros/chenile-claude-plugins) includes a `chenile-jgen`
 skill that covers every blueprint, the template markup, hooks, extensions and catalogs. With it, Claude runs
-`jgen -g <blueprint> -o input.json` and `jgen -f input.json` for you instead of writing the code by hand. In Claude
-Code:
+`jgen -g <blueprint> -o input.json` and `jgen -f input.json` for you instead of writing the code by hand.
+
+To install it in Claude desktop (Cowork):
+1. Open **Customize → Plugins**.
+2. Choose **Add → Add marketplace** and enter `ajapros/chenile-claude-plugins`.
+3. Install **chenile**.
+
+In Claude Code:
 
 ```text
 /plugin marketplace add ajapros/chenile-claude-plugins
