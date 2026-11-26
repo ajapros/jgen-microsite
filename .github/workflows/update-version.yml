@@ -1,0 +1,39 @@
+# Keeps jgen_version and chenile_version in _config.yml on the latest JGen release. The site prints
+# {{ site.jgen_version }} and {{ site.chenile_version }}, so a commit here republishes jgen.chenile.org
+# through the GitHub Pages build.
+name: Update versions
+
+on:
+  schedule:
+    - cron: "15 6 * * *"     # daily at 06:15 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update versions from the latest JGen release
+        run: bash scripts/update-version.sh
+
+      - name: Commit if changed
+        run: |
+          if [[ -n "$(git status --porcelain _config.yml)" ]]; then
+            git config user.name  "chenile-bot"
+            git config user.email "actions@users.noreply.github.com"
+            JGEN=$(sed -n 's/^jgen_version: *"\(.*\)"/\1/p' _config.yml)
+            CHENILE=$(sed -n 's/^chenile_version: *"\(.*\)"/\1/p' _config.yml)
+            git add _config.yml
+            git commit -m "chore: JGen ${JGEN} on Chenile ${CHENILE}"
+            git push
+          else
+            echo "No version change."
+          fi

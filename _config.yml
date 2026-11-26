@@ -41,3 +41,4 @@ exclude:
   - DEPLOY.md
   - vendor
   - .idea
+  - scripts
