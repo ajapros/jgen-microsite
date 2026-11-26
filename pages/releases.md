@@ -23,14 +23,30 @@ number; from **2.5.1** on, JGen has its own.
 
 | JGen | Built with Chenile | Generates Chenile (default) | Maven group | Status |
 | --- | --- | --- | --- | --- |
-| 2.5.1 | 2.1.35 | 2.1.35 | `org.chenile.jgen` | in development |
+| 2.5.2 | 2.1.36 | 2.1.36 | `org.chenile.jgen` | released |
+| 2.5.1 | 2.1.35 | 2.1.35 | `org.chenile.jgen` | released November 1, 2026 |
 | 2.1.35 | 2.1.35 | 2.1.35 | `org.chenile` | released October 31, 2026 |
 
 Install or upgrade with `brew upgrade ajapros/jgen-tap/jgen`, or see [Install](/install/).
 
-## 2.5.1 <span class="pill">in development</span>
+## 2.5.2 <span class="pill">released</span>
 
-**Not released yet.** The first JGen release on its own version line. It contains everything merged since 2.1.35.
+JGen 2.5.2 adopts the published **Chenile 2.1.36** release for both its build parent
+and its default generated-project version. It retains JGen's independent version line.
+
+- Process deployment blueprints use the unified trigger and schedule APIs; schedule
+  specifications replace the former crontab inputs.
+- Generated projects use published 2.1.36 dependencies rather than unpublished 2.1.37.
+- The JGen parent, engine and Pebble-extension libraries are published separately to
+  Maven Central; the CLI distribution is released through GitHub and the Homebrew tap.
+- stm-cli independently advances to **1.0.1**, built with Chenile 2.1.36.
+
+When a tool adopts a new published Chenile release, it gets a new patch version on
+its own version line, with rebuilt distributions and matching tool-version tags.
+
+## 2.5.1
+
+Released November 1, 2026. The first JGen release on its own version line. It contains everything merged since 2.1.35.
 
 ### Versioning and coordinates
 
