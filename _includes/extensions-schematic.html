@@ -1,0 +1,203 @@
+{% comment %}
+  Animated schematic: JGen extensions (jgen-base org.chenile.jgen.ext and template.tags). Extensions.discover loads
+  TemplateEngine, LanguagePack and PathTag implementations from META-INF/services on JGen's class path (blueprints folders),
+  Registry.load checks requires, InputValidation uses pack rules, LambdaLoader/engines/scripts get helpers,
+  FileTemplateExecutor picks the engine by extension, path-tag-processor runs tags by order, provenance-writer records
+  added extensions. The example extensions are the samples the jgen-blueprint blueprint generates for a blueprint named demo.
+{% endcomment %}{% raw %}
+<style>
+.jx{--jx-panel:#151515;--jx-line:#2c2c2c;--jx-text:#ececec;--jx-muted:#9b9b9b;--accent:#f89038;--a2:#ffab52;--ok:#4fd1c5;--bad:#ff6b6b}
+.jx .jx-stage{background:var(--jx-panel);border:1px solid var(--jx-line);border-radius:14px;padding:16px}
+.jx svg{display:block;width:100%;height:auto}
+@media (max-width:820px){.jx .jx-stage{overflow-x:auto}.jx .jx-stage svg{min-width:900px}}
+.jx svg text{fill:var(--jx-text)}
+.jx .ttl{font-family:var(--display);font-size:15px;font-weight:600}
+.jx .sub{font-family:var(--font);font-size:13px;fill:var(--jx-muted)!important}
+.jx .mono{font-family:var(--mono);font-size:12px;fill:var(--jx-muted)!important}
+.jx .hot{fill:#e9c9a4!important}
+.jx .grp{font-family:var(--display);font-size:14px;fill:var(--accent)!important}
+.jx .bx{fill:#1b1b1b;stroke:#3a3a3a;stroke-width:1}
+.jx .src{fill:#121212;stroke:#333;stroke-width:1}
+.jx .acc{fill:rgba(248,144,56,.08);stroke:var(--accent);stroke-width:1.2}
+.jx .svc{fill:rgba(255,171,82,.12);stroke:var(--a2);stroke-width:1.2}
+.jx .pub{fill:rgba(79,209,197,.07);stroke:var(--ok);stroke-width:1.2}
+.jx .alt{fill:rgba(144,202,249,.08);stroke:#90caf9;stroke-width:1.2}
+.jx .cn{stroke:#5a5a5a;stroke-width:1.2;fill:none}
+.jx .cn.dash{stroke-dasharray:5 4}
+.jx .jx-hit rect{stroke:var(--a2)!important;stroke-width:2.4!important}
+.jx .jx-hit text.ln{fill:#ffcc99!important}
+.jx .jx-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
+.jx button{font-family:var(--font);font-size:15px;background:#1b1b1b;color:var(--jx-text);border:1px solid #3a3a3a;border-radius:8px;padding:7px 14px;cursor:pointer}
+.jx button:hover{border-color:var(--accent)}
+.jx button:disabled{opacity:.4;cursor:default}
+.jx .jx-seg{display:inline-flex;border:1px solid #3a3a3a;border-radius:8px;overflow:hidden}
+.jx .jx-seg button{border:none;border-radius:0}
+.jx .jx-seg button.on{background:var(--accent);color:#0d0d0d}
+.jx .jx-label{font-family:var(--mono);font-size:13px;color:var(--jx-muted)}
+.jx .jx-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;min-height:14px}
+.jx .jx-dots button{width:26px;height:26px;padding:0;border-radius:50%;font-family:var(--mono);font-size:11px;line-height:24px;text-align:center;color:var(--jx-muted)}
+.jx .jx-dots button.done{background:rgba(248,144,56,.18);color:#e9c9a4}
+.jx .jx-dots button.cur{background:var(--accent);color:#0d0d0d;border-color:var(--accent)}
+.jx .jx-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.jx .jx-panel{grid-template-columns:1fr}}
+.jx .jx-card{background:var(--jx-panel);border:1px solid var(--jx-line);border-radius:12px;padding:14px 16px;color:var(--jx-text)}
+.jx .jx-card h4{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--a2);letter-spacing:.02em}
+.jx .jx-card p{font-size:15px;line-height:1.55;margin:0;color:#d8d2c8}
+.jx .jx-step-n{font-family:var(--mono);font-size:12px;color:var(--jx-muted);margin-bottom:4px}
+.jx .jx-step-t{font-family:var(--display);font-size:17px;margin:0 0 6px;color:#fff}
+.jx table.jx-h{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.jx table.jx-h td{padding:3px 6px;border-bottom:1px solid #242424;vertical-align:top;word-break:break-all}
+.jx table.jx-h td:first-child{color:#e9c9a4;white-space:nowrap;word-break:normal}
+.jx table.jx-h tr.new td{background:rgba(248,144,56,.12)}
+.jx table.jx-h td .tag{font-size:11px;color:var(--a2);margin-left:6px;background:none;padding:0;border:0;border-radius:0;text-transform:none;letter-spacing:0;font-weight:400;display:inline}
+.jx pre.jx-pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:#0f0f0f;color:#f3e9dc;border-radius:8px;padding:10px 12px;margin:0;white-space:pre-wrap;word-break:break-word}
+.jx .jx-panel{grid-template-columns:1fr}
+</style>
+<div class="jx" tabindex="-1">
+<div class="jx-stage">
+<svg id="jxs" viewBox="0 10 1280 480" role="img" aria-labelledby="jxtt jxdd">
+<title id="jxtt">JGen extensions in the generation pipeline</title>
+<desc id="jxdd">An extension jar in a blueprints folder lists a template engine, a language pack or a path tag in META-INF/services. JGen discovers it at start-up and refuses name clashes. A blueprint lists what it requires, and JGen checks that when the blueprint loads. A language pack's rule validates inputs and its helpers reach every template language; a template engine renders the files with its extension; a path tag renames files in its turn among the other tags. The generation record lists the extensions the project depended on. A variant shows a blueprint refused because its extension is not installed.</desc>
+<defs><marker id="jxar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="grp" x="30" y="30">~/.jgen/blueprints/bp-demo.jar</text>
+<g id="jx-eng"><rect class="alt" x="30" y="44" width="250" height="64" rx="6"/><text class="ttl" x="155" y="67" text-anchor="middle" dominant-baseline="central">TemplateEngine</text><text class="mono" x="155" y="86" text-anchor="middle" dominant-baseline="central">demo-subst · .demo files</text></g>
+<g id="jx-pack"><rect class="alt" x="30" y="128" width="250" height="64" rx="6"/><text class="ttl" x="155" y="151" text-anchor="middle" dominant-baseline="central">LanguagePack</text><text class="mono" x="155" y="170" text-anchor="middle" dominant-baseline="central">demo · DEMO_LABEL · demoLabel</text></g>
+<g id="jx-tag"><rect class="alt" x="30" y="212" width="250" height="64" rx="6"/><text class="ttl" x="155" y="235" text-anchor="middle" dominant-baseline="central">PathTag</text><text class="mono" x="155" y="254" text-anchor="middle" dominant-baseline="central">demo-kebab · ++key++ · order 250</text></g>
+<g id="jx-svc"><rect class="src" x="30" y="296" width="250" height="96" rx="6"/>
+<text class="ttl" x="155" y="316" text-anchor="middle" dominant-baseline="central">META-INF/services/</text>
+<text class="mono" x="42" y="344">…ext.TemplateEngine</text>
+<text class="mono" x="42" y="362">…ext.LanguagePack</text>
+<text class="mono" x="42" y="380">…template.tags.PathTag</text></g>
+<g id="jx-bp"><rect class="svc" x="30" y="412" width="250" height="58" rx="6"/><text class="ttl" x="155" y="432" text-anchor="middle" dominant-baseline="central">blueprint.json</text><text class="mono" x="155" y="451" text-anchor="middle" dominant-baseline="central" id="jx-bp-s">"requires": ["demo-kebab", …]</text></g>
+<text class="grp" x="330" y="30">JGen generation</text>
+<g id="jx-disc"><rect class="bx" x="330" y="40" width="330" height="50" rx="6"/><text class="ttl" x="495" y="56" text-anchor="middle" dominant-baseline="central">discover extensions</text><text class="mono" x="495" y="75" text-anchor="middle" dominant-baseline="central" id="jx-disc-s">at start-up · ServiceLoader</text></g><line class="cn" x1="495" y1="90" x2="495" y2="102" marker-end="url(#jxar)"/><g id="jx-load"><rect class="bx" x="330" y="104" width="330" height="50" rx="6"/><text class="ttl" x="495" y="120" text-anchor="middle" dominant-baseline="central">load the blueprint</text><text class="mono" x="495" y="139" text-anchor="middle" dominant-baseline="central" id="jx-load-s">requires · rule names</text></g><line class="cn" x1="495" y1="154" x2="495" y2="166" marker-end="url(#jxar)"/><g id="jx-val"><rect class="bx" x="330" y="168" width="330" height="50" rx="6"/><text class="ttl" x="495" y="184" text-anchor="middle" dominant-baseline="central">validate inputs</text><text class="mono" x="495" y="203" text-anchor="middle" dominant-baseline="central" id="jx-val-s">built-in and pack rules</text></g><line class="cn" x1="495" y1="218" x2="495" y2="230" marker-end="url(#jxar)"/><g id="jx-help"><rect class="bx" x="330" y="232" width="330" height="50" rx="6"/><text class="ttl" x="495" y="248" text-anchor="middle" dominant-baseline="central">helpers</text><text class="mono" x="495" y="267" text-anchor="middle" dominant-baseline="central" id="jx-help-s">Mustache lambdas · filters · jgen.*</text></g><line class="cn" x1="495" y1="282" x2="495" y2="294" marker-end="url(#jxar)"/><g id="jx-rnd"><rect class="bx" x="330" y="296" width="330" height="50" rx="6"/><text class="ttl" x="495" y="312" text-anchor="middle" dominant-baseline="central">render templates</text><text class="mono" x="495" y="331" text-anchor="middle" dominant-baseline="central" id="jx-rnd-s">engine chosen by file extension</text></g><line class="cn" x1="495" y1="346" x2="495" y2="358" marker-end="url(#jxar)"/><g id="jx-tags"><rect class="bx" x="330" y="360" width="330" height="50" rx="6"/><text class="ttl" x="495" y="376" text-anchor="middle" dominant-baseline="central">path tags</text><text class="mono" x="495" y="395" text-anchor="middle" dominant-baseline="central" id="jx-tags-s">one pass per tag, by order</text></g><line class="cn" x1="495" y1="410" x2="495" y2="422" marker-end="url(#jxar)"/><g id="jx-rec"><rect class="bx" x="330" y="424" width="330" height="50" rx="6"/><text class="ttl" x="495" y="440" text-anchor="middle" dominant-baseline="central">generation record</text><text class="mono" x="495" y="459" text-anchor="middle" dominant-baseline="central" id="jx-rec-s">kind:name@version</text></g>
+<g id="jx-tree"><rect class="pub" x="710" y="40" width="540" height="270" rx="10"/>
+<text class="ttl" x="980" y="62" text-anchor="middle" dominant-baseline="central">template folder → generated project</text>
+<text class="mono" style="white-space:pre" x="726" y="94" id="jx-f0"></text><text class="mono" style="white-space:pre" x="726" y="118" id="jx-f1"></text><text class="mono" style="white-space:pre" x="726" y="142" id="jx-f2"></text><text class="mono" style="white-space:pre" x="726" y="166" id="jx-f3"></text><text class="mono" style="white-space:pre" x="726" y="190" id="jx-f4"></text><text class="mono" style="white-space:pre" x="726" y="214" id="jx-f5"></text><text class="mono" style="white-space:pre" x="726" y="238" id="jx-f6"></text><text class="mono" style="white-space:pre" x="726" y="262" id="jx-f7"></text><text class="mono" style="white-space:pre" x="726" y="286" id="jx-f8"></text></g>
+<g id="jx-recb"><rect class="bx" x="710" y="330" width="540" height="140" rx="10"/>
+<text class="ttl" x="980" y="352" text-anchor="middle" dominant-baseline="central">.jgen/generation.json</text>
+<text class="mono" style="white-space:pre" x="726" y="384" id="jx-r0"></text><text class="mono" style="white-space:pre" x="726" y="406" id="jx-r1"></text><text class="mono" style="white-space:pre" x="726" y="428" id="jx-r2"></text><text class="mono" style="white-space:pre" x="726" y="450" id="jx-r3"></text></g>
+<path class="cn dash" d="M280 76 L305 76 L305 65 L328 65" marker-end="url(#jxar)"/>
+<path class="cn dash" d="M280 160 L305 160 L305 65" />
+<path class="cn dash" d="M280 244 L305 244 L305 160" />
+<path class="cn dash" d="M280 441 L315 441 L315 129 L328 129" marker-end="url(#jxar)"/>
+<line class="cn" x1="660" y1="361" x2="708" y2="200" marker-end="url(#jxar)"/>
+<line class="cn" x1="660" y1="425" x2="708" y2="250" marker-end="url(#jxar)"/>
+<line class="cn" x1="660" y1="449" x2="708" y2="400" marker-end="url(#jxar)"/>
+<g id="jxpk"></g>
+</svg>
+</div>
+
+<div class="jx-controls">
+  <span class="jx-label">extension</span>
+  <div class="jx-seg" id="jx-ext"><button data-v="tag" class="on">path tag</button><button data-v="pack">language pack</button><button data-v="eng">template engine</button></div>
+  <span class="jx-label">scenario</span>
+  <div class="jx-seg" id="jx-run"><button data-v="ok" class="on">installed</button><button data-v="missing">not installed</button></div>
+  <span class="jx-label">view</span>
+  <div class="jx-seg" id="jx-mode"><button data-v="anim" class="on">Animate</button><button data-v="step">Step by step</button></div>
+  <span id="jx-animctl"><button id="jx-play">Play</button> <button id="jx-auto">Pause auto-play</button></span>
+  <span id="jx-stepctl" style="display:none"><button id="jx-back" aria-label="Previous step">← Back</button> <button id="jx-next" aria-label="Next step">Next →</button></span>
+</div>
+<div class="jx-dots" id="jx-dots" aria-label="Steps"></div>
+
+<div class="jx-panel">
+  <div class="jx-card"><div class="jx-step-n" id="jx-n">Step 1</div><div class="jx-step-t" id="jx-t"></div><p id="jx-d"></p></div>
+  <div class="jx-card"><h4 id="jx-hh">Exchange</h4><table class="jx-h"><tbody id="jx-h"></tbody></table></div>
+  <div class="jx-card"><h4 id="jx-ph">Payload</h4><pre class="jx-pre" id="jx-p"></pre></div>
+</div>
+</div>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',layer=document.getElementById('jxpk'),$=id=>document.getElementById(id);
+const C={req:'#ffab52',ok:'#4fd1c5',bad:'#ff6b6b',alt:'#90caf9'};
+const S={ext:'tag',run:'ok'};
+const TREE={
+ eng:['template  NOTES.md.demo','template  pom.xml.mustache','','project   NOTES.md      ← demo-subst','project   pom.xml       ← mustache'],
+ pack:['input     label = "Order Desk"   ✗ DEMO_LABEL','input     label = "order-desk"   ✓','template  README.md.mustache','          {{#demoLabel}}{{projectName}}{{/demoLabel}}','project   README.md: order-desk'],
+ tag:['template  __projectName__/++projectName++.md','','200 placeholder  → orderDesk/++projectName++.md','250 demo-kebab   → orderDesk/order-desk.md','300 dot, 400 conditional: nothing to do']};
+function setF(rows){for(let i=0;i<9;i++)$('jx-f'+i).textContent=i<rows.length?rows[i]:'';}
+function setR(rows){for(let i=0;i<4;i++)$('jx-r'+i).textContent=i<rows.length?rows[i]:'';}
+function labels(){setF([]);setR([]);$('jx-bp-s').textContent='"requires": ["'+req()+'"]';['disc','load','val','help','rnd','tags','rec'].forEach(s=>$('jx-'+s+'-s').classList.remove('hot'));}
+function req(){return S.ext==='eng'?'demo-subst':S.ext==='pack'?'demo':'demo-kebab';}
+function hotS(id){$('jx-'+id+'-s').classList.add('hot');}
+function build(){
+  const x=S.ext,miss=S.run==='missing',s=[];
+  const self=x==='eng'?'jx-eng':x==='pack'?'jx-pack':'jx-tag';
+  const kind=x==='eng'?'engine':x==='pack'?'pack':'tag';
+  const name=req();
+  s.push({t:'At start-up, JGen finds the extension',f:[self,'jx-svc','jx-disc'],seg:['M280 '+(x==='eng'?76:x==='pack'?160:244)+' L305 '+(x==='eng'?76:x==='pack'?160:244)+' L305 65 L330 65'],ui:()=>hotS('disc'),bad:miss,
+    hh:'Extensions.discover',h:miss?[['blueprints folders','~/.jgen/blueprints, $JGEN_HOME/blueprints, $JGEN_BLUEPRINTS'],['bp-demo.jar','not there','new'],[name,'not installed','new']]:(x==='eng'?[['found','DemoTemplateEngine','new','listed in services'],['name','demo-subst','','unique across all kinds'],['extension','.demo','new','unique among engines'],['built in','mustache (.mustache)']]:x==='pack'?[['found','DemoPack','new','listed in services'],['rule','DEMO_LABEL','new','not a built-in, not another pack\'s'],['helper','demoLabel','new','not a core helper'],['built in','python, node']]:[['found','DemoKebabTag','new','listed in services'],['name','demo-kebab','','unique across all kinds'],['order','250','new','sorted with the built-ins'],['built in','filelist 100 · placeholder 200 · dot 300 · conditional 400']]),
+    ph:'META-INF/services',p:miss?'The launcher puts every jar in the blueprints\nfolders on JGen\'s class path. A jar elsewhere,\nor a blueprint fetched with jgen -g github:…\n(loaded in isolation), contributes nothing.':(x==='eng'?'# META-INF/services/org.chenile.jgen.ext.TemplateEngine\norg.chenile.jgen.blueprint.demo.DemoTemplateEngine':x==='pack'?'# META-INF/services/org.chenile.jgen.ext.LanguagePack\norg.chenile.jgen.blueprint.demo.DemoPack':'# META-INF/services/org.chenile.jgen.template.tags.PathTag\norg.chenile.jgen.blueprint.demo.DemoKebabTag'),
+    d:miss?'The jar is not in a blueprints folder, so nothing registers '+name+'.':'When JGen starts it loads every implementation listed in a services file on its class path, which includes the jars in the blueprints folders. It refuses clashes: two extensions with one name, two engines for one file extension, a rule or helper that already exists.'});
+  s.push({t:miss?'The blueprint is refused':'The blueprint says what it needs',f:['jx-bp','jx-load'],bad:miss,seg:['M280 441 L315 441 L315 129 L330 129'],ui:()=>hotS('load'),hh:'Registry.load',h:[['requires','["'+name+'"]'],['checked','before the input fields are read'],[name,miss?'missing: refused':'installed',miss?'new':''],x==='pack'?['"validation": "DEMO_LABEL"','resolved to the demo pack']:['minimum version','"'+name+'@1.2" compares Implementation-Version']],ph:miss?'The message':'blueprint.json',
+    p:miss?'Blueprint demo needs extensions that are not\ninstalled: '+name+' is not installed. Add their\njars to ~/.jgen/blueprints (or JGEN_BLUEPRINTS).':'{ "name": "demo",\n  "templateFolder": "demo-template",\n  "requires": ["'+name+'"],\n  "inputFields": [ … ] }',
+    d:miss?'The requirement check runs when the blueprint loads, so the user learns which jar is missing instead of getting a half-generated project or an "unknown rule" error.':'A blueprint lists the extensions it depends on. JGen checks them when it loads the blueprint, before reading the input fields'+(x==='pack'?', so a rule name such as DEMO_LABEL is known by the time the fields are parsed.':'.')});
+  if(miss) return s;
+  if(x==='pack'){
+    s.push({t:'Inputs are checked with the pack\'s rule',f:['jx-val','jx-tree'],seg:['M495 154 L495 168'],ui:()=>{hotS('val');setF(TREE.pack.slice(0,2));},hh:'Input validation',h:[['label = "Order Desk"','fails DEMO_LABEL','new','a label: lowercase letters, digits and -'],['label = "order-desk"','passes','new'],['when','CLI, portal and -f input files alike']],ph:'blueprint.json field',
+      p:'{ "name": "label",\n  "type": "STRING",\n  "validation": "DEMO_LABEL" }',
+      d:'A pack\'s rule is used exactly like a built-in rule such as JAVA_IDENTIFIER: the field names it in "validation", and JGen checks every input against it before generating anything.'});
+    s.push({t:'Helpers reach every template language',f:['jx-help'],seg:['M495 218 L495 232'],ui:()=>{hotS('help');setF(TREE.pack.slice(0,4));},hh:'lambda-loader',h:[['Mustache','{{#demoLabel}}…{{/demoLabel}}','new','a lambda in the data map'],['Pebble','{{ name | demoLabel }}','','a filter'],['JavaScript hooks','jgen.helper("demoLabel", text)']],ph:'DemoPack.helpers()',
+      p:'public Map<String, Function<String, String>>\n        helpers() {\n  return Map.of("demoLabel", DemoPack::label);\n}',
+      d:'The pack\'s helpers are added next to the core ones (camelCase, snakeCase, kebabCase, …). Mustache gets them as lambdas, engines such as Pebble as filters, scripts through the jgen object.'});
+    s.push({t:'Templates use the helper',f:['jx-rnd','jx-tree'],seg:['M495 282 L495 296'],ui:()=>{hotS('rnd');setF(TREE.pack);},hh:'Rendering README.md.mustache',h:[['projectName','orderDesk'],['{{#demoLabel}}{{projectName}}{{/demoLabel}}','order-desk','new']],ph:'Output',p:'Label: order-desk',
+      d:'Any template in any engine can call the helper. The pack never sees the files: it only supplies rules and functions.'});
+  } else if(x==='eng'){
+    s.push({t:'Each template goes to the engine for its extension',f:['jx-rnd','jx-tree','jx-eng'],seg:['M495 154 L495 296'],ui:()=>{hotS('rnd');setF(TREE.eng.slice(0,2));},hh:'FileTemplateExecutor',h:[['NOTES.md.demo','demo-subst','new','claims .demo'],['pom.xml.mustache','mustache','','built in'],['README.md','no engine','','copied as it is'],['several match','the longest extension wins']],ph:'NOTES.md.demo',
+      p:'# Notes for ${projectName}\n\n`${projectName|kebabCase}` is the project\nname passed through a helper.',
+      d:'The render step asks which engine claims each file\'s extension. One blueprint can mix engines; a file no engine claims is copied unchanged.'});
+    s.push({t:'Rendered, and the extension dropped',f:['jx-rnd','jx-tree'],seg:['M660 307 L708 200'],ui:()=>{hotS('rnd');setF(TREE.eng);},hh:'render(template, name, data, out)',h:[['data','every input and derived value'],['output','orderDesk/NOTES.md','new'],['escaping','none: JGen writes code'],['missing value','renders empty']],ph:'NOTES.md',p:'# Notes for orderDesk\n\n`order-desk` is the project\nname passed through a helper.',
+      d:'The engine writes the rendered text and the file loses its template extension. Engines should expose the template helpers in their own idiom and must not HTML-escape.'});
+  } else {
+    s.push({t:'Templates are rendered first',f:['jx-rnd','jx-tree'],seg:['M495 154 L495 296'],ui:()=>{hotS('rnd');setF(TREE.tag.slice(0,1));},hh:'After rendering',h:[['contents','final'],['names','still carry their tags'],['next','path-tag-processor']],ph:'Template folder',p:'__projectName__/\n  ++projectName++.md',
+      d:'Path tags act on file and folder names, never contents, and only after every template has been rendered.'});
+    s.push({t:'Each tag gets one pass, in order',f:['jx-tags','jx-tree','jx-tag'],seg:['M495 346 L495 360','M660 385 L708 250'],ui:()=>{hotS('tags');setF(TREE.tag);},hh:'path-tag-processor',h:[['100 filelist','no .filelist files'],['200 placeholder','__projectName__ → orderDesk'],['250 demo-kebab','++projectName++ → order-desk','new'],['300 dot · 400 conditional','nothing to do']],ph:'DemoKebabTag',
+      p:'public int order() { return 250; }\npublic boolean matches(String name) {\n  return name.contains("++");\n}\npublic void process(File file,\n                    TemplateContext context) {\n  // rename using context.map\n}',
+      d:'JGen walks the generated tree once per tag, in order, and calls process() for each name the tag matches. 250 puts this tag after placeholders, so it could also use their results, and before dots.'});
+  }
+  s.push({t:'The record names what the project depended on',f:['jx-rec','jx-recb'],seg:['M660 449 L708 400'],ui:()=>{hotS('rec');setR(['"extensions": [',x==='eng'?'  "engine:demo-subst@0.1.0"':x==='pack'?'  "pack:demo@0.1.0"':'  "tag:demo-kebab@0.1.0"',']','jgen -r refuses to regenerate without them']);},hh:'provenance-writer',h:[['recorded',x==='eng'?'engines that rendered files':x==='pack'?'packs whose rules the blueprint uses':'every added path tag'],['and','whatever the blueprint requires'],['version','the jar\'s Implementation-Version'],['jgen -r','refuses if one is missing']],ph:'Why record it',
+    p:'Regenerating without the extension would\nproduce different files: an unrendered\ntemplate, an unrenamed file, an unchecked\ninput. jgen -r stops instead.',
+    d:'Added extensions (not built-ins) that affected the output are written into .jgen/generation.json as kind:name@version, so a later jgen -r can insist on them.'});
+  return s;
+}
+function rows(list){return list.map(r=>{const [k,v,c,t]=r;return '<tr class="'+(c||'')+'"><td>'+k+'</td><td>'+v+(t?'<span class="tag">'+t+'</span>':'')+'</td></tr>';}).join('');}
+let steps=[],i=-1,playing=false,auto=true,busy=false,dot=null,mode='anim',visible=false,started=false,token=0;
+function show(k){labels();for(let q=0;q<=k;q++){if(steps[q]&&steps[q].ui)steps[q].ui();}dots(k);const s=steps[k];$('jx-n').textContent='Step '+(k+1)+' of '+steps.length;
+  $('jx-t').textContent=s.t;$('jx-d').textContent=s.d;$('jx-hh').textContent=s.hh;$('jx-h').innerHTML=rows(s.h);$('jx-ph').textContent=s.ph;$('jx-p').textContent=s.p;}
+function dots(cur){const box=$('jx-dots');if(box.childElementCount!==steps.length){box.innerHTML='';steps.forEach((st,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=st.t;b.onclick=()=>{if(mode!=='step')setMode('step');jump(k);};box.appendChild(b);});}
+  [...box.children].forEach((b,k)=>{b.classList.toggle('cur',k===cur);b.classList.toggle('done',k<cur);});
+  if(mode==='step'){$('jx-back').disabled=cur<=0;$('jx-next').textContent=cur>=steps.length-1?'Start over ↺':'Next →';}}
+function color(s){return s.back?(s.bad?C.bad:C.ok):(s.alt?C.alt:C.req);}
+function ensureDot(){if(!dot){dot=document.createElementNS(NS,'circle');dot.setAttribute('r',7);layer.appendChild(dot);}}
+function place(k){ensureDot();const segs=steps[k].seg,p=document.createElementNS(NS,'path');p.setAttribute('d',segs[segs.length-1]);layer.appendChild(p);
+  const pt=p.getPointAtLength(p.getTotalLength());p.remove();dot.setAttribute('fill',color(steps[k]));dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}
+function jump(k){if(busy)return;playing=false;if(k<0)return;i=k;show(k);flash(steps[k].f);place(k);}
+function setMode(m){mode=m;playing=false;document.querySelectorAll('#jx-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  $('jx-animctl').style.display=m==='anim'?'':'none';$('jx-stepctl').style.display=m==='step'?'':'none';
+  if(m==='step'){if(i<0){busy=false;next();}else dots(i);}else{$('jx-play').textContent='Play';}}
+function flash(ids){ids.forEach(id=>{const g=$(id);if(!g)return;g.classList.add('jx-hit');setTimeout(()=>g.classList.remove('jx-hit'),900);});}
+function travel(segs,col,cb){ensureDot();dot.setAttribute('fill',col);const run=token;
+  const ps=segs.map(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');layer.appendChild(p);return p;});
+  const L=ps.map(p=>p.getTotalLength()),T=L.reduce((a,b)=>a+b,0),V=0.3;let st=null;
+  function f(t){if(run!==token||!dot){ps.forEach(p=>p.remove());return;}if(st===null)st=t;let d=Math.min((t-st)*V,T),j=0;while(j<L.length-1&&d>L[j]){d-=L[j];j++;}
+    const pt=ps[j].getPointAtLength(Math.min(d,L[j]));dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    if((t-st)*V<T)requestAnimationFrame(f);else{ps.forEach(p=>p.remove());cb&&cb();}}
+  requestAnimationFrame(f);}
+function next(cb){if(busy)return;if(i>=steps.length-1){i=-1;}
+  i++;busy=true;const s=steps[i];show(i);flash(s.f);travel(s.seg,color(s),()=>{busy=false;cb&&cb();});}
+function play(){if(mode==='step')return;playing=true;$('jx-play').textContent='Playing…';
+  const go=()=>{if(!playing)return;next(()=>{if(i>=steps.length-1){playing=false;$('jx-play').textContent='Play again';if(auto)setTimeout(()=>{if(auto&&!playing&&visible){reset();play();}},3500);return;}setTimeout(go,1700);});};go();}
+function reset(){token++;busy=false;playing=false;i=-1;steps=build();$('jx-dots').innerHTML='';labels();if(dot){dot.remove();dot=null;}show(0);dots(-1);$('jx-n').textContent='Ready';$('jx-play').textContent='Play';}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));S[key]=b.dataset.v;reset();if(mode==='step'){next();}else if(auto)play();});}
+seg('jx-ext','ext');seg('jx-run','run');
+$('jx-play').onclick=()=>{if(playing)return;if(i>=steps.length-1)reset();play();};
+$('jx-next').onclick=()=>{if(i>=steps.length-1){reset();}next();};
+$('jx-back').onclick=()=>{if(i>0)jump(i-1);};
+document.querySelectorAll('#jx-mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v));
+$('jxs').closest('.jx').addEventListener('keydown',e=>{if(mode!=='step')return;if(e.key==='ArrowRight'){e.preventDefault();$('jx-next').click();}if(e.key==='ArrowLeft'){e.preventDefault();$('jx-back').click();}});
+$('jx-auto').onclick=function(){auto=!auto;this.textContent=auto?'Pause auto-play':'Resume auto-play';if(!auto)playing=false;};
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&auto&&!started&&mode==='anim'){started=true;play();}},{threshold:.25}).observe($('jxs'));}else{visible=true;}
+reset();
+})();
+</script>
+{% endraw %}

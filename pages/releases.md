@@ -23,11 +23,30 @@ number; from **2.5.1** on, JGen has its own.
 
 | JGen | Built with Chenile | Generates Chenile (default) | Maven group | Status |
 | --- | --- | --- | --- | --- |
+| 2.5.4 | 2.1.37 | 2.1.37 | `org.chenile.jgen` | in development |
+| 2.5.3 | 2.1.37 | 2.1.37 | `org.chenile.jgen` | released December 3, 2026 |
 | 2.5.2 | 2.1.36 | 2.1.36 | `org.chenile.jgen` | released |
 | 2.5.1 | 2.1.35 | 2.1.35 | `org.chenile.jgen` | released November 1, 2026 |
 | 2.1.35 | 2.1.35 | 2.1.35 | `org.chenile` | released October 31, 2026 |
 
 Install or upgrade with `brew upgrade ajapros/jgen-tap/jgen`, or see [Install](/install/).
+
+## 2.5.4 <span class="pill">in development</span>
+
+- **The blueprint that writes blueprints generates extensions.** `jgen-blueprint` has three new inputs,
+  `pathTag`, `languagePack` and `templateEngine`. Each adds a working sample extension to the new blueprint: the
+  class, its services file, a `requires` entry, a template that uses it and a test that proves it works. See
+  [extending JGen](/extensions/#start-from-a-generated-skeleton).
+- The [extensions guide](/extensions/) now explains each kind's role, where it acts in the generation pipeline (with
+  an animated schematic), and how to write, package, install, require and test one.
+
+## 2.5.3 <span class="pill">released</span>
+
+JGen 2.5.3 adopts the published **Chenile 2.1.37** for its build and as the default generated-project version.
+
+- The service and workflow blueprints use Chenile 2.1.37's MCP and polymorphic-contract annotations.
+- `chenile-process-management` can give each client tenant its own work topic (`topicPerClient`).
+- `mybatisQuery` declares sortable columns, which Chenile 2.1.37 now checks.
 
 ## 2.5.2 <span class="pill">released</span>
 

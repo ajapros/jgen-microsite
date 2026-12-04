@@ -178,5 +178,10 @@ Generates the **skeleton of a new blueprint module** — a Maven module, a `blue
 hook class, and a Java package. It does not generate a finished blueprint; it gives you the shell to finish by
 hand. See [Write your own blueprint](/authoring/) for the full workflow.
 
-**Fields:** `blueprintName` *(JAVA_IDENTIFIER)*, `destFolder`, `security` *(bool)*, `jpa` *(bool)*,
-`cloudSwitchEnabled` *(bool)*.
+**Fields:** `blueprintName` *(JAVA_IDENTIFIER)*, `destFolder`, `standaloneRepo` *(bool)* with `groupId`,
+`blueprintVersion` and `githubRepository`, `pathTag` *(bool)*, `languagePack` *(bool)*, `templateEngine` *(bool)*,
+`security` *(bool)*, `jpa` *(bool)*, `cloudSwitchEnabled` *(bool)*.
+
+`pathTag`, `languagePack` and `templateEngine` <span class="pill">2.5.4</span> each add a working sample
+[extension](/extensions/#start-from-a-generated-skeleton) to the new blueprint: the class, its services file, a
+`requires` entry, a template that uses it and a test.
