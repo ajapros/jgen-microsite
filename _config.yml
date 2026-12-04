@@ -18,9 +18,9 @@ baseurl: ""
 
 chenile_docs: "https://chenile.org"
 github_repo: "https://github.com/rajakolluru/chenile-gen"
-jgen_version: "2.5.2"
+jgen_version: "2.5.3"
 # The released Chenile version generated projects target by default (config.json chenileVersion).
-chenile_version: "2.1.36"
+chenile_version: "2.1.37"
 
 markdown: kramdown
 highlighter: rouge
