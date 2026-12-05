@@ -29,7 +29,7 @@ permalink: /
          share the same validation and pipeline.</p>
     </div>
     <div class="feature">
-      <p class="fi">14 blueprints</p>
+      <p class="fi">15 blueprints</p>
       <h3>Services to full deployments</h3>
       <p>Services, headless services, workflow services, mini-monoliths, ecosystems, query modules, process
          server/worker deployments, interceptors, integration tests — and a blueprint that scaffolds blueprints.</p>
@@ -66,8 +66,8 @@ permalink: /
   <p class="sub">Install the CLI, emit an input contract, edit it, generate.</p>
   <pre><code>brew install ajapros/jgen-tap/jgen          # or: jbang app install jgen@rajakolluru/chenile-gen
 
-jgen -g chenile-service -o orders.json       # emit a sample input
-# edit orders.json: set service=orders, jpa=y ...
-jgen -f orders.json                          # generate ./output/orders</code></pre>
+jgen -g chenile-service -o orders            # emit a sample input into ./orders
+# edit orders/input-file.json: set service=orders, jpa=y ...
+jgen -f orders/input-file.json               # generate ./output/orders</code></pre>
   <p style="margin:0"><a class="btn btn-primary" href="{{ '/overview/' | relative_url }}">How it works →</a></p>
 </section>

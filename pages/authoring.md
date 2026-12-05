@@ -2,19 +2,19 @@
 title: "Write your own blueprint"
 eyebrow: "Authoring blueprints"
 permalink: /authoring/
-summary: "Scaffold a new bp-* module with jgen-blueprint, add its template tree, declare its inputs, write its init hook, and wire it into the build."
+summary: "Scaffold a new blueprint with jgen-blueprint (anywhere, or as a module of JGen), add its template tree, declare its inputs, write its init hook, and make it available to JGen."
 ---
 
-A blueprint is a small Maven module with three parts: a `blueprint.json` descriptor (its public contract), a
+A blueprint is a small Maven project with three parts: a `blueprint.json` descriptor (its public contract), a
 template tree (what it generates), and an optional init hook (derived values). The `jgen-blueprint` blueprint
 scaffolds the shell; you finish the template and hook by hand.
 
-## Step 1 — Scaffold the module
+## Step 1 — Scaffold the blueprint
 
 Emit a sample input, edit it, and run it:
 
 ```bash
-jgen -g jgen-blueprint -o new-blueprint.json
+jgen -g jgen-blueprint -o new-blueprint      # writes new-blueprint/input-file.json
 ```
 
 ```json
@@ -22,6 +22,7 @@ jgen -g jgen-blueprint -o new-blueprint.json
   "blueprint": "jgen-blueprint",
   "blueprintName": "invoice",
   "destFolder": "./output",
+  "buildInJgen": "n",
   "standaloneRepo": "y",
   "groupId": "com.acme",
   "blueprintVersion": "0.1.0",
@@ -33,37 +34,43 @@ jgen -g jgen-blueprint -o new-blueprint.json
 ```
 
 ```bash
-jgen -f new-blueprint.json
+jgen -f new-blueprint/input-file.json
 ```
 
-`standaloneRepo` (2.5.1) decides where the blueprint will live:
+The first question, `buildInJgen` <span class="pill">2.5.4</span> ("Will you compile this under chenile-gen/jgen"),
+decides how the blueprint is built. Nothing assumes it lives inside JGen unless you say so:
 
-- **`y`: its own repository** (recommended for anything you will share). `./output/bp-invoice` is a
-  self-contained Maven project:
-  - its own `pom.xml`, with `org.chenile.jgen:jgen-base` (the generating JGen's version) as a provided dependency;
-  - a `README.md`;
-  - a `.gitignore`;
-  - a `.github/workflows/release.yml` that publishes the jar when you push a version tag.
+- **`n` (default): a self-contained Maven project** that builds anywhere. `./output/bp-invoice` has its own
+  `pom.xml`, with `groupId` defaulting to `<com>.<company>.<org>` from your [configuration](/configuration/),
+  `blueprintVersion` as its version, and `org.chenile.jgen:jgen-base` (the generating JGen's version) as a provided
+  dependency. `standaloneRepo` (2.5.1) then decides whether it is also a repository of its own:
+  - **`y`** (recommended for anything you will share) adds a `README.md`, a `.gitignore` and a
+    `.github/workflows/release.yml` that publishes the jar when you push a version tag. It is already a **local Git
+    repository** on branch `main` with one commit: `jgen-blueprint` sets `initGit` for standalone projects and names
+    `githubRepository` as its `gitRepositoryField` (see
+    [Generating a Git repository](#generating-a-git-repository-initgit)). JGen prints the remaining steps:
 
-  It is already a **local Git repository** on branch `main` with one commit: `jgen-blueprint` sets `initGit` for
-  standalone projects and names `githubRepository` as its `gitRepositoryField` (see
-  [Generating a Git repository](#generating-a-git-repository-initgit)). JGen prints the remaining steps:
+    ```text
+    Git repository ready: /…/output/bp-invoice (branch main, 1 commit)
+    Remote origin: git@github.com:acme/jgen-invoice.git
+    Next:
+      1. Create an empty repository on GitHub: acme/jgen-invoice (no README, licence or .gitignore)
+      2. git -C /…/output/bp-invoice push -u origin main
+    Release it (after pushing): git -C /…/output/bp-invoice tag 0.1.0 && git -C /…/output/bp-invoice push origin 0.1.0
+    Then anyone can use it with: jgen -g github:acme/jgen-invoice -o <folder>
+    ```
 
-  ```text
-  Git repository ready: /…/output/bp-invoice (branch main, 1 commit)
-  Remote origin: git@github.com:acme/jgen-invoice.git
-  Next:
-    1. Create an empty repository on GitHub: acme/jgen-invoice (no README, licence or .gitignore)
-    2. git -C /…/output/bp-invoice push -u origin main
-  Release it (after pushing): git -C /…/output/bp-invoice tag 0.1.0 && git -C /…/output/bp-invoice push origin 0.1.0
-  Then anyone can use it with: jgen -g github:acme/jgen-invoice
-  ```
+    `githubRepository` is optional. When given, it fills in the README and becomes the `origin` remote; nothing is
+    pushed for you. If Git is not installed, or has no `user.name` and `user.email`, JGen still generates everything
+    and tells you the one or two commands to run.
+  - **`n`** gives just the Maven project.
+- **`y`: a module of the chenile-gen/jgen build**, for blueprints that ship inside JGen: parent
+  `org.chenile.jgen:jgen` at `${revision}` with `../pom.xml`. Generate it into `chenile-gen/jgen` and add it to the
+  modules there. `standaloneRepo`, `groupId` and `blueprintVersion` are not asked.
 
-  `groupId`, `blueprintVersion` and `githubRepository` are asked only when `standaloneRepo` is `y`.
-  `githubRepository` is optional. When given, it fills in the README and becomes the `origin` remote; nothing is
-  pushed for you. If Git is not installed, or has no `user.name` and `user.email`, JGen still generates everything and tells
-  you the one or two commands to run.
-- **`n`: a module of the chenile-gen build**, with `jgen` as its parent, for blueprints that ship inside JGen.
+The Java package is built from the configuration, exactly as `chenile-service` builds its own:
+`<com>.<company>.<org>.<blueprintName>`. A blueprint ships no extensions; to write a path tag, language pack or
+template engine, use [`jgen-extension`](/extensions/#start-from-a-generated-skeleton).
 
 Either way you get a blueprint that works straight away:
 
@@ -74,8 +81,8 @@ bp-invoice/
   src/main/resources/invoice-template/__projectName__/
       README.md.mustache                                 # a rendered file
       %%includeExtras=true%%/EXTRAS.md.mustache          # an optional folder
-  src/main/java/org/chenile/jgen/blueprint/invoice/InitInvoiceBlueprint.java
-  src/test/java/org/chenile/jgen/blueprint/invoice/InvoiceBlueprintTest.java
+  src/main/java/com/mycompany/myorg/invoice/InitInvoiceBlueprint.java   # <com>/<company>/<org> from the config
+  src/test/java/com/mycompany/myorg/invoice/InvoiceBlueprintTest.java
 ```
 
 `mvn test` loads it the way JGen does and generates the starter project, so you can change one thing at a time
@@ -176,7 +183,8 @@ get yours there.
 - **Publish it on GitHub.** With `standaloneRepo` = `y` this is already set up: push the local repository, then
   push a version tag and the generated workflow attaches the jar to a release. Anyone can then use it as
   `github:owner/repo@version`. See [Blueprints from the web](/remote-blueprints/).
-- **Build it into JGen.** To ship a blueprint with JGen itself, add the module to the root `pom.xml` (under
+- **Build it into JGen.** To ship a blueprint with JGen itself, generate it with `buildInJgen` = `y` into
+  `chenile-gen/jgen`, add the module to the root `pom.xml` (under
   `<modules>`, and under `<dependencyManagement>` if you want it managed like the others) and add it as a
   dependency in `jgen-cli/pom.xml`.
 
@@ -184,8 +192,8 @@ get yours there.
 
 ```bash
 make all                          # rebuild with the new module on the classpath
-jgen -g invoice -o invoice.json   # emit a sample for your blueprint
-jgen -f invoice.json              # generate
+jgen -g invoice -o invoice        # emit a sample for your blueprint
+jgen -f invoice/input-file.json   # generate
 ```
 
 Then inspect the output tree and iterate on the template folder and hook. The fastest way to debug a blueprint:

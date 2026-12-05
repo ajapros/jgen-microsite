@@ -13,7 +13,7 @@ number; from **2.5.1** on, JGen has its own.
 - **Only released Chenile.** A JGen release is built against a Chenile version that is already on Maven Central,
   never an unreleased one.
 - **Generated projects target a released Chenile.** The default `chenileVersion` in JGen's configuration is the
-  latest released Chenile. Change it with a config file (`jgen -e myconfig`, then `-c`). A blueprint that needs a
+  latest released Chenile. Change it in a configuration (`jgen -e myconfig` writes `~/.jgen/configs/myconfig.json`; use it with `-c myconfig`, or name it `default` to use it everywhere). A blueprint that needs a
   newer Chenile declares `sinceVersion` and refuses an older `chenileVersion`.
 - **`jgen --version`** prints JGen's version, the Chenile version generated projects target by default, and the
   Chenile version JGen was built with.
@@ -33,10 +33,31 @@ Install or upgrade with `brew upgrade ajapros/jgen-tap/jgen`, or see [Install](/
 
 ## 2.5.4 <span class="pill">in development</span>
 
-- **The blueprint that writes blueprints generates extensions.** `jgen-blueprint` has three new inputs,
-  `pathTag`, `languagePack` and `templateEngine`. Each adds a working sample extension to the new blueprint: the
-  class, its services file, a `requires` entry, a template that uses it and a test that proves it works. See
+Several command-line changes are **incompatible** with 2.5.3; they are marked below.
+
+- **A new blueprint for extensions: `jgen-extension`.** It generates `jgen-ext-<name>`, a jar with a path tag, a
+  language pack and/or a template engine (the kebab-case path tag by default). The jar exposes no blueprint: its
+  tests use a sample blueprint that lives only in `src/test`. See
   [extending JGen](/extensions/#start-from-a-generated-skeleton).
+- **`jgen-blueprint` no longer assumes it is inside JGen.** A new first question, `buildInJgen`, chooses between a
+  self-contained project (the default) and a module of the chenile-gen/jgen build. The groupId defaults to
+  `<com>.<company>.<org>` and the Java package is `<com>.<company>.<org>.<name>`, from the configuration, as for every
+  other blueprint. Its sample-extension inputs moved to `jgen-extension`. See [Write your own blueprint](/authoring/).
+- **Configurations live in `~/.jgen/configs/`** (incompatible). `-c` and `-e` take a name or an absolute path;
+  relative paths and the `./config/` folder are no longer used. `default.json`, when present, is used by every run
+  without `-c`; `-e` never overwrites; JGen prints which configuration it used. See
+  [Configuration](/configuration/#where-configurations-live).
+- **`-o` is a folder, and `-g` requires it** (incompatible). `jgen -g <blueprint> -o <folder>` writes
+  `<folder>/input-file.json` and any companion samples; generate with `jgen -f <folder>/input-file.json`. `-e` no
+  longer names a sample folder.
+- **`-e` and `-g` work together.** `jgen -e acme -g chenile-service -o orders` writes the configuration first and
+  builds the sample from it.
+- **`-l` / `--list`** lists installed blueprints, then those in cached catalogs and cached GitHub releases.
+- **`--search` also searches installed blueprints**, and says so when the catalogs are empty or can't be read.
+- **Shell completion** offers configuration names for `-c` and folders for `-o`.
+- **Inside the CLI**, the modes are now an OWIZ flow (`cli-processors.xml`: a router of mode chains made of small
+  commands), with Cucumber scenarios for option precedence and validation before writes. This changes nothing you
+  type.
 - The [extensions guide](/extensions/) now explains each kind's role, where it acts in the generation pipeline (with
   an animated schematic), and how to write, package, install, require and test one.
 

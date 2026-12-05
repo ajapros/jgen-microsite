@@ -79,7 +79,7 @@ by chenile-gen's `make all`.
 
 The [Chenile plugin for Claude](https://github.com/ajapros/chenile-claude-plugins) includes a `chenile-jgen`
 skill that covers every blueprint, the template markup, hooks, extensions and catalogs. With it, Claude runs
-`jgen -g <blueprint> -o input.json` and `jgen -f input.json` for you instead of writing the code by hand.
+`jgen -g <blueprint> -o <folder>` and `jgen -f <folder>/input-file.json` for you instead of writing the code by hand.
 
 To install it in Claude desktop (Cowork):
 1. Open **Customize → Plugins**.
@@ -116,18 +116,20 @@ The complete reference is the [jgen(1) manual](/manual/), also installed as `man
 
 | Flag | Meaning |
 | --- | --- |
-| `-c, --config` | Load a config JSON instead of the bundled default config. |
-| `-e, --emit-config` | Copy global config into `config/`; with `-g`, also emit companion sample input files. |
+| `-c, --config NAME` | Use `~/.jgen/configs/NAME.json`, or an absolute path. Without `-c`: `~/.jgen/configs/default.json` if it exists, else the bundled config. See [Configuration](/configuration/). |
+| `-e, --emit-config NAME` | Write a copy of the bundled config to `~/.jgen/configs/NAME.json` (or an absolute path); never overwrites. With `-g`, it is written first and the sample is built from it. |
 | `-f, --input-file` | Read blueprint inputs from a JSON file (non-interactive). |
-| `-g, --generate-blueprint-file` | Emit a sample input JSON for a named blueprint. |
-| `-o, --output-file` | Where to write the sample input JSON. |
+| `-g, --generate-blueprint-file` | Emit a sample input JSON for a named blueprint. Needs `-o`. |
+| `-o, --output-folder FOLDER` | Required with `-g`: the folder that receives `input-file.json` and any companion sample files. |
+| `-l, --list` | List installed blueprints, then those in cached catalogs and cached GitHub releases. |
 | `-r, --regenerate` | Re-cut a generated project with the current blueprint into a separate folder and classify every file (2.1.35; see [Regeneration](/regeneration/)). |
 | `--into` | With `-r`, the folder to regenerate into (default `<project>.regenerated`). |
 | `--blueprint` | With `-r`, regenerate with this blueprint (e.g. a newer `github:` reference). |
 | `--fetch` | Fetch, verify and cache a blueprint from GitHub and describe it ([Blueprints from the web](/remote-blueprints/)). |
 | `--trust` | Trust the blueprint sources used in this run without asking. |
 | `--offline` | Use only installed and cached blueprints. |
-| `--search [TEXT]` | Search the [blueprint catalogs](/catalogs/) by name, description or tag (2.5.1). |
+| `--search [TEXT]` | Search installed blueprints and the [blueprint catalogs](/catalogs/) by name, description, category or tag; everything without `TEXT`. Says so when catalogs are empty or unreadable. |
+| `--extensions` | List installed template engines, language packs and path tags. |
 | `--completion` | Print the completion script for `bash`, `zsh` or `fish`. |
 
 There are three ways to drive JGen.
@@ -138,9 +140,9 @@ The safest and most repeatable flow. First emit a sample input contract for a bl
 it:
 
 ```bash
-jgen -g chenile-service -o orders.json      # 1. emit a sample
-# 2. edit orders.json
-jgen -f orders.json                         # 3. generate
+jgen -g chenile-service -o orders           # 1. emit a sample: orders/input-file.json
+# 2. edit orders/input-file.json
+jgen -f orders/input-file.json              # 3. generate
 ```
 
 `-g` is the safest way to learn a blueprint, because the emitted JSON shows exactly which fields that blueprint
@@ -166,7 +168,8 @@ generates. Booleans are supplied in the CLI's own `y` / `n` form; an enabled boo
 
 Running `jgen` with no `-f` starts interactive mode:
 
-1. If a local `config/` folder exists, the CLI offers those config files as choices.
+1. Unless `-c` is given, the CLI offers the configurations in `~/.jgen/configs/` (default first) when there is
+   more than one to choose from.
 2. It loads all registered blueprints from the classpath and shows them as a menu.
 3. It prompts for each declared input field.
 4. It runs the selected blueprint through the shared pipeline.
@@ -177,12 +180,12 @@ file. Defaults such as `${defaultVersion}` are resolved against the chosen confi
 
 ## 3. Emit a sample input (and its companion files)
 
-`-g` alone writes a placeholder sample JSON. Adding `-e <folder>` additionally emits any **blueprint-owned
-companion files** — the external spec files that a `FILE` input points at:
+`-g` writes `input-file.json` into the folder given with `-o`, which is required. Blueprints with `FILE` inputs
+also write their **companion files** there — the external spec files those inputs point at:
 
 ```bash
-jgen -g chenile-process-management -e process-specs
-jgen -g wfcustom -e workflow-specs
+jgen -g chenile-process-management -o process-specs
+jgen -g wfcustom -o workflow-specs
 ```
 
 The first command creates `process-specs/input-file.json` plus `process-specs/input-file-processSpec.json` and
@@ -191,7 +194,14 @@ The first command creates `process-specs/input-file.json` plus `process-specs/in
 the project/service names, customize the samples, then run `jgen -f process-specs/input-file.json`.
 
 Emission never runs project-generation hooks and refuses to overwrite an existing main or companion file.
-Standalone `jgen -e <config-file>` (no `-g`) still emits global configuration.
+
+To start a configuration and a sample in one run, add `-e`: JGen writes the configuration first and builds the
+sample from it (unless `-c` names another one):
+
+```bash
+jgen -e acme -g chenile-service -o orders     # writes ~/.jgen/configs/acme.json and orders/input-file.json
+jgen -c acme -f orders/input-file.json
+```
 
 > Blueprint authors register these emitters in `BlueprintConfig.sampleInputFiles`, keyed by the FILE input name.
 > The emitter owns the content; the framework assigns the filename `<stem>-<field><ext>`, invokes the emitter and
@@ -202,9 +212,9 @@ Standalone `jgen -e <config-file>` (no `-g`) still emits global configuration.
 
 ```bash
 make all
-jgen -g chenile-service -o orders.json
-# edit orders.json → service: "orders", jpa: "y"
-jgen -f orders.json
+jgen -g chenile-service -o orders
+# edit orders/input-file.json → service: "orders", jpa: "y"
+jgen -f orders/input-file.json
 ```
 
 What happens on that last command:

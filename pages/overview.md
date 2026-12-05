@@ -65,5 +65,5 @@ new blueprint means wiring its module into the build (covered in [Write your own
 
 - [Install &amp; the CLI](/install/) — build it, put `jgen` on your PATH, and learn the flags and flows.
 - [Configuration &amp; versions](/configuration/) — the config file, `${…}` substitution, and `sinceVersion` compatibility.
-- [Blueprint catalogue](/blueprints/) — all fourteen built-in blueprints and their inputs.
+- [Blueprint catalogue](/blueprints/) — all fifteen built-in blueprints and their inputs.
 - [Write your own blueprint](/authoring/) — scaffold, template, hook, and wire in a new `bp-*` module.

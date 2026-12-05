@@ -7,19 +7,20 @@ summary: "Every jgen option, mode, environment variable and file, in the style o
 
 <p>This is the manual page installed with JGen (<code>man jgen</code>). Its source is
 <code>jgen/jgen-cli/src/man/jgen.1.md</code> in the chenile-gen repository. It describes the current development
-version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is now versioned on its own; 2.5.1 follows 2.1.35).</p>
+version (2.5.4); see <a href="/releases/">Releases</a> for what changed in each release.</p>
 
 {% raw %}
 <div class="manpage">
 <h2 id="name">NAME</h2>
 <p>jgen - generate projects from blueprints</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<p><strong>jgen</strong> [<strong>-c</strong> <em>config</em>]</p>
-<p><strong>jgen</strong> <strong>-f</strong> <em>input.json</em> [<strong>-c</strong> <em>config</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
-<p><strong>jgen</strong> <strong>-g</strong> <em>blueprint</em> [<strong>-o</strong> <em>file</em> | <strong>-e</strong> <em>folder</em>] [<strong>-c</strong> <em>config</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
-<p><strong>jgen</strong> <strong>-e</strong> <em>config-file</em></p>
-<p><strong>jgen</strong> <strong>-r</strong> <em>project</em> [<strong>--into</strong> <em>folder</em>] [<strong>--blueprint</strong> <em>blueprint</em>] [<strong>-c</strong> <em>config</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
+<p><strong>jgen</strong> [<strong>-c</strong> <em>name</em>]</p>
+<p><strong>jgen</strong> <strong>-f</strong> <em>input.json</em> [<strong>-c</strong> <em>name</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
+<p><strong>jgen</strong> <strong>-g</strong> <em>blueprint</em> <strong>-o</strong> <em>folder</em> [<strong>-e</strong> <em>name</em>] [<strong>-c</strong> <em>name</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
+<p><strong>jgen</strong> <strong>-e</strong> <em>name</em></p>
+<p><strong>jgen</strong> <strong>-r</strong> <em>project</em> [<strong>--into</strong> <em>folder</em>] [<strong>--blueprint</strong> <em>blueprint</em>] [<strong>-c</strong> <em>name</em>] [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
 <p><strong>jgen</strong> <strong>--fetch</strong> <em>reference</em> [<strong>--trust</strong>] [<strong>--offline</strong>]</p>
+<p><strong>jgen</strong> <strong>-l</strong></p>
 <p><strong>jgen</strong> <strong>--search</strong> [<em>text</em>] [<strong>--offline</strong>]</p>
 <p><strong>jgen</strong> <strong>--extensions</strong></p>
 <p><strong>jgen</strong> <strong>--completion</strong> <em>shell</em></p>
@@ -39,19 +40,19 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <p>Since 2.5.1, a blueprint can ask jgen to make the generated project a local Git repository: when the input <strong>initGit</strong> is true, jgen runs <strong>git init</strong> (branch <strong>main</strong>), adds every file and makes one commit. If the blueprint names a <strong>GITHUB_REPOSITORY</strong> input as its <em>gitRepositoryField</em> and that input has a value, jgen adds it as the <strong>origin</strong> remote, using SSH, or HTTPS when the configuration sets <strong>gitRemoteProtocol</strong> to <strong>https</strong>. jgen never creates the GitHub repository and never pushes.</p>
 <p>After generating, jgen writes a generation record into the project (see <strong>FILES</strong>). <strong>jgen -r</strong> uses it to regenerate the project with a newer blueprint and report what changed.</p>
 <h2 id="modes">MODES</h2>
-<p>jgen does one thing per run. When several mode options are given, the first of <strong>--fetch</strong>, <strong>-r</strong>, <strong>-g</strong> and <strong>-e</strong> wins. With none of them, jgen generates a project.</p>
+<p>jgen does one thing per run, with one exception: <strong>-e</strong> can be combined with <strong>-g</strong>. jgen then writes the configuration first and builds the sample from it. Otherwise, when several mode options are given, the first of <strong>--fetch</strong>, <strong>-r</strong>, <strong>-g</strong> and <strong>-e</strong> wins. With none of them, jgen generates a project.</p>
 <dl>
 <dt><strong>Interactive generation</strong> (no mode option)</dt>
-<dd>If a <em>config</em> folder exists in the current directory, jgen offers its files as alternatives to the default configuration. It then lists the installed blueprints, asks you to choose one, and prompts for each input. Each prompt shows the input’s validation rule and default value. Press Enter to accept the default.
+<dd>Unless <strong>-c</strong> is given, jgen offers the configurations in <em>~/.jgen/configs/</em> (see <strong>CONFIGURATION</strong>), with the default first, when there is more than one to choose from. It then lists the installed blueprints, asks you to choose one, and prompts for each input. Each prompt shows the input’s validation rule and default value. Press Enter to accept the default.
 </dd>
 <dt><strong>Generation from a file</strong> (<strong>-f</strong>)</dt>
 <dd>Reads all inputs from a JSON file and asks nothing. The whole file is validated first, and every error is listed. Keys that the blueprint does not declare are reported as warnings and ignored.
 </dd>
-<dt><strong>Sample input</strong> (<strong>-g</strong>)</dt>
-<dd>Writes a JSON input file for a blueprint, filled with its default values, ready to edit and pass to <strong>-f</strong>.
+<dt><strong>Sample input</strong> (<strong>-g</strong>, with <strong>-o</strong>)</dt>
+<dd>Writes a JSON input file for a blueprint, filled with its default values, ready to edit and pass to <strong>-f</strong>. It goes into the folder given with <strong>-o</strong>, together with any companion sample files.
 </dd>
-<dt><strong>Configuration</strong> (<strong>-e</strong> without <strong>-g</strong>)</dt>
-<dd>Writes a copy of the default configuration to edit and pass to <strong>-c</strong>.
+<dt><strong>Configuration</strong> (<strong>-e</strong>)</dt>
+<dd>Writes a copy of the default configuration to edit and pass to <strong>-c</strong>. With <strong>-g</strong>, the configuration is written first and the sample is built from it.
 </dd>
 <dt><strong>Regeneration</strong> (<strong>-r</strong>)</dt>
 <dd>Regenerates a project with the current blueprint, into a separate folder, and classifies every file. The original project is never modified.
@@ -62,21 +63,21 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 </dl>
 <h2 id="options">OPTIONS</h2>
 <dl>
-<dt><strong>-c</strong>, <strong>--config</strong> <em>file</em></dt>
-<dd>Use this JGen configuration instead of the bundled default. The configuration sets the Java package segments (<em>com</em>, <em>company</em>, <em>org</em>), the Chenile version used in generated projects, and defaults such as the destination folder. A missing file is an error. With <strong>-r</strong>, use this configuration instead of the one recorded in the project.
+<dt><strong>-c</strong>, <strong>--config</strong> <em>name</em></dt>
+<dd>Use the configuration <em>~/.jgen/configs/name.json</em> (<em>.json</em> is optional), or the file at an absolute path. Relative paths are refused. Without <strong>-c</strong>, jgen uses <em>~/.jgen/configs/default.json</em> if it exists, and the bundled configuration otherwise (see <strong>CONFIGURATION</strong>). A missing file is an error. With <strong>-r</strong>, use this configuration instead of the one recorded in the project; without <strong>-c</strong>, <strong>-r</strong> uses the recorded one.
 </dd>
 <dt><strong>-f</strong>, <strong>--input-file</strong> <em>file</em></dt>
 <dd>Generate from the inputs in <em>file</em>, a JSON object. Its <strong>blueprint</strong> key names the blueprint (an installed name or a <strong>github:</strong> reference); its other keys are the blueprint’s inputs. Values may refer to configuration entries with <em>${name}</em>.
 </dd>
 <dt><strong>-g</strong>, <strong>--generate-blueprint-file</strong> <em>blueprint</em></dt>
-<dd>Emit a sample input file for <em>blueprint</em>, an installed name or a <strong>github:</strong> reference. The sample keeps the reference in its <strong>blueprint</strong> key, so <strong>-f</strong> later resolves the same blueprint. Without <strong>-o</strong> or <strong>-e</strong>, the sample is printed on standard output.
+<dd>Emit a sample input file for <em>blueprint</em>, an installed name or a <strong>github:</strong> reference. The sample keeps the reference in its <strong>blueprint</strong> key, so <strong>-f</strong> later resolves the same blueprint. <strong>-o</strong> is required.
 </dd>
-<dt><strong>-o</strong>, <strong>--output-file</strong> <em>file</em></dt>
-<dd>With <strong>-g</strong>: write the sample to <em>file</em>. It cannot be combined with <strong>-e</strong> <em>folder</em>.
+<dt><strong>-o</strong>, <strong>--output-folder</strong> <em>folder</em></dt>
+<dd>Required with <strong>-g</strong>. jgen writes <em>input-file.json</em> into <em>folder</em>, creating it if needed, together with any companion sample files the blueprint provides (for example a workflow XML or a process definition), named <em>input-file-field.ext</em>. It refuses to overwrite an existing <em>input-file.json</em> or companion file, and fails if <em>folder</em> is an existing file.
 </dd>
-<dt><strong>-e</strong>, <strong>--emit-config</strong> [<em>name</em>]</dt>
-<dd><p>Without <strong>-g</strong>: write the default configuration to <em>config/name.json</em>. The <em>config/</em> folder is created if needed, and <em>.json</em> is added if missing.</p>
-<p>With <strong>-g</strong>: <em>name</em> is a folder. jgen writes <em>input-file.json</em> there, together with any companion sample files the blueprint provides (for example a workflow XML or a process definition). It refuses to overwrite existing companion files.</p>
+<dt><strong>-e</strong>, <strong>--emit-config</strong> <em>name</em></dt>
+<dd><p>Write a copy of the bundled configuration to <em>~/.jgen/configs/name.json</em> (<em>.json</em> is optional), or to an absolute path. Relative paths are refused, and an existing file is never overwritten. <strong>-e default</strong> creates the configuration used by every run without <strong>-c</strong>.</p>
+<p>With <strong>-g</strong>: the configuration is written first, and the sample’s default values come from it unless <strong>-c</strong> names another configuration. Edit both, then generate with <strong>jgen -c</strong> <em>name</em> <strong>-f</strong> <em>folder/input-file.json</em>.</p>
 </dd>
 <dt><strong>-r</strong>, <strong>--regenerate</strong> <em>project</em></dt>
 <dd><p>Regenerate <em>project</em>, a folder that contains <em>.jgen/generation.json</em>. jgen finds the blueprint by its recorded name. If that blueprint is not installed, it fetches exactly the recorded reference and checks it against the recorded hash. jgen then validates the recorded inputs against the blueprint’s current input contract and generates into <strong>--into</strong>. Each file is reported in one of these classes:</p>
@@ -98,8 +99,11 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <dt><strong>--fetch</strong> <em>reference</em></dt>
 <dd>Fetch the blueprint at <em>reference</em>, verify it and cache it. jgen prints its name, description, exact source and SHA-256, and the <strong>-g</strong> command to use it.
 </dd>
+<dt><strong>-l</strong>, <strong>--list</strong></dt>
+<dd>List the blueprints jgen can use without contacting GitHub: the installed ones, then entries from cached catalogs, then cached <strong>github:</strong> releases, each with its description. Use <strong>--search</strong> to search the installed blueprints and the catalogs online.
+</dd>
 <dt><strong>--search</strong> [<em>text</em>]</dt>
-<dd>Search the blueprint catalogs (see <strong>CATALOGS</strong>) for entries whose name, description or tags contain <em>text</em>; without <em>text</em>, list every entry. Each result shows <em>catalog</em>/<em>name</em>, its description, source and tags.
+<dd>Search the installed blueprints, by name, description and category, and then the blueprint catalogs (see <strong>CATALOGS</strong>), by name, description and tags, for <em>text</em> (ignoring case). Without <em>text</em>, list everything. Installed results show as <strong>installed/</strong><em>name</em> with their description and category; catalog results as <em>catalog</em>/<em>name</em> with their description, source and tags. jgen says so when no catalog could be read, or when the catalogs list no blueprints yet.
 </dd>
 <dt><strong>--extensions</strong></dt>
 <dd>List the installed extensions: template engines with the file extension each renders, language packs with their validation rules and helpers, path tags in the order they run, and every template helper. Built-in extensions are marked; added ones show their class and version. See <strong>EXTENSIONS</strong>.
@@ -120,6 +124,10 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <dd>Print jgen’s version, the Chenile version generated projects target by default, and the Chenile version jgen was built with (see <strong>VERSIONS</strong>), then exit.
 </dd>
 </dl>
+<h2 id="configuration">CONFIGURATION</h2>
+<p>A configuration is a JSON file that sets the Java package segments (<em>com</em>, <em>company</em>, <em>org</em>), the Chenile version generated projects target (<em>chenileVersion</em>), the remote style for generated Git repositories (<em>gitRemoteProtocol</em>), and the values blueprint defaults refer to, such as <em>defaultDestFolder</em>. Blueprint inputs refer to them as <em>${name}</em>.</p>
+<p>Configurations live in one place, <em>~/.jgen/configs/</em> (under <strong>JGEN_HOME_DIR</strong> if set), so they can be used from any folder. <strong>-c</strong> and <strong>-e</strong> take a name, which means <em>~/.jgen/configs/name.json</em>, or an absolute path for a configuration kept elsewhere, such as in a project’s repository. Relative paths are refused.</p>
+<p><strong>default</strong> is special. When <em>~/.jgen/configs/default.json</em> exists, every run without <strong>-c</strong> uses it; otherwise jgen uses the configuration bundled with it. Create it with <strong>jgen -e default</strong>, then edit it. jgen prints which configuration each run uses.</p>
 <h2 id="blueprint-references">BLUEPRINT REFERENCES</h2>
 <p>A blueprint is named by its installed name (for example <strong>chenile-service</strong>), by a catalog name (see <strong>CATALOGS</strong>) or by a reference:</p>
 <p><strong>github:</strong><em>owner</em>/<em>repo</em>[/<em>name</em>][@<em>version</em>][#sha256:<em>hex</em>]</p>
@@ -162,7 +170,7 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <dd>add rules for file and folder names. <strong>filelist</strong>, <strong>placeholder</strong>, <strong>dot</strong> and <strong>conditional</strong> are built in.
 </dd>
 </dl>
-<p>An extension is a jar that lists its classes in <strong>META-INF/services/</strong> under the interface’s name. Put the jar in a blueprints folder (see <strong>FILES</strong>). Extension names are unique, and built-in extensions can’t be replaced.</p>
+<p>An extension is a jar that lists its classes in <strong>META-INF/services/</strong> under the interface’s name. Put the jar in a blueprints folder (see <strong>FILES</strong>). Extension names are unique, and built-in extensions can’t be replaced. <strong>jgen -g jgen-extension</strong> starts one: a <em>jgen-ext-name</em> project with a path tag, a language pack and/or a template engine, tested through a sample blueprint that exists only under <em>src/test</em>.</p>
 <p>A blueprint names what it needs in <strong>requires</strong>, as <em>name</em> or <em>name</em>@<em>minimum-version</em>. jgen refuses a blueprint whose requirements aren’t installed, before reading its fields. A <strong>validation</strong> name that is neither built in nor defined by an installed language pack is an error. The generation record lists the added extensions a project was generated with, and <strong>-r</strong> refuses to regenerate a project without them.</p>
 <h2 id="shell-completion">SHELL COMPLETION</h2>
 <p>Homebrew installs completion for bash, zsh and fish. Otherwise, enable it once:</p>
@@ -203,7 +211,7 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <dd>The installation folder. The launcher sets it.
 </dd>
 <dt><strong>JGEN_HOME_DIR</strong></dt>
-<dd>Use this folder instead of <em>~/.jgen</em> for settings, the lock file and the cache. Useful in CI.
+<dd>Use this folder instead of <em>~/.jgen</em> for configurations, settings, the lock file and the cache. Useful in CI. The system property <strong>jgen.home.dir</strong> (for example <strong>JAVA_OPTS=-Djgen.home.dir=</strong>…) takes precedence.
 </dd>
 <dt><strong>GITHUB_TOKEN</strong>, <strong>GH_TOKEN</strong></dt>
 <dd>A GitHub token, used to raise the API rate limit when fetching blueprints.
@@ -229,8 +237,8 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 <dt><em>~/.jgen/cache/github/owner/repo/version/</em></dt>
 <dd>Cached blueprint jars.
 </dd>
-<dt><em>config/</em></dt>
-<dd>Configuration files, written by <strong>-e</strong> and offered by interactive generation.
+<dt><em>~/.jgen/configs/</em></dt>
+<dd>Named configurations, written by <strong>-e</strong>, used by <strong>-c</strong> and offered by interactive generation. <em>default.json</em>, when present, is used by every run without <strong>-c</strong>.
 </dd>
 <dt><em>~/.cache/jgen/blueprint-names</em></dt>
 <dd>The blueprint list used by shell completion (under <em>$XDG_CACHE_HOME</em> if set). It is safe to delete.
@@ -251,36 +259,44 @@ version; features marked "since 2.5.1" are not in the 2.1.35 release (JGen is no
 </dl>
 <h2 id="examples">EXAMPLES</h2>
 <p>Generate a Chenile service from an edited sample:</p>
-<pre><code>jgen -g chenile-service -o orders.json
-jgen -f orders.json</code></pre>
+<pre><code>jgen -g chenile-service -o orders
+jgen -f orders/input-file.json</code></pre>
+<p>Emit a configuration and a sample input in one run, then generate with both:</p>
+<pre><code>jgen -e acme -g chenile-service -o orders
+jgen -c acme -f orders/input-file.json</code></pre>
+<p>Make your own default configuration, used by every run without <strong>-c</strong>:</p>
+<pre><code>jgen -e default</code></pre>
 <p>Emit a workflow blueprint’s input together with its sample workflow XML:</p>
-<pre><code>jgen -g wfcustom -e specs/
+<pre><code>jgen -g wfcustom -o specs
 jgen -f specs/input-file.json</code></pre>
 <p>Use a blueprint published on GitHub, then pin it for CI (<strong>--fetch</strong> prints the hash):</p>
 <pre><code>jgen --fetch github:acme/jgen-terraform@1.2.0
-jgen -g github:acme/jgen-terraform@1.2.0#sha256:&lt;hex&gt; -o tf.json
-jgen -f tf.json --trust</code></pre>
+jgen -g github:acme/jgen-terraform@1.2.0#sha256:&lt;hex&gt; -o tf
+jgen -f tf/input-file.json --trust</code></pre>
 <p>Start a new blueprint in its own Git repository, ready to push (set <strong>standaloneRepo</strong> to <strong>y</strong> in the input):</p>
-<pre><code>jgen -g jgen-blueprint -o new-blueprint.json
-jgen -f new-blueprint.json</code></pre>
-<p>Find a blueprint in the catalogs and use it by name:</p>
+<pre><code>jgen -g jgen-blueprint -o new-blueprint
+jgen -f new-blueprint/input-file.json</code></pre>
+<p>Start a kebab-case path tag extension (path tag is the default choice):</p>
+<pre><code>jgen -g jgen-extension -o kebab
+jgen -f kebab/input-file.json</code></pre>
+<p>Find a blueprint, installed or in the catalogs, and use it by name:</p>
 <pre><code>jgen --search terraform
-jgen -g terraform@1.2.0 -o tf.json</code></pre>
+jgen -g terraform@1.2.0 -o tf</code></pre>
 <p>Write a template-only blueprint and try it from its folder, then use it from GitHub once tagged:</p>
-<pre><code>jgen -g dir:./jgen-terraform -o tf.json
-jgen -f tf.json
-jgen -g github:acme/jgen-terraform@0.1.0 -o tf.json</code></pre>
+<pre><code>jgen -g dir:./jgen-terraform -o tf
+jgen -f tf/input-file.json
+jgen -g github:acme/jgen-terraform@0.1.0 -o tf-github</code></pre>
 <p>Install a blueprint jar of your own:</p>
 <pre><code>cp target/bp-docs-site-1.0.jar ~/.jgen/blueprints/
-jgen -g docs-site -o docs.json</code></pre>
+jgen -g docs-site -o docs</code></pre>
 <p>See what a newer blueprint would change in an existing project:</p>
 <pre><code>jgen -r ./output/orders
 jgen -r ./output/infra --blueprint github:acme/jgen-terraform@2.0.0
 git diff --no-index ./output/orders ./output/orders.regenerated/orders</code></pre>
 <p>Work without network access:</p>
-<pre><code>jgen -g github:acme/jgen-terraform --offline -o tf.json</code></pre>
+<pre><code>jgen -g github:acme/jgen-terraform --offline -o tf</code></pre>
 <h2 id="versions">VERSIONS</h2>
-<p>Since 2.5.1, jgen has its own version line and release cadence, separate from Chenile’s (2.1.<em>x</em>); 2.5.1 follows 2.1.35. jgen depends only on released Chenile versions. Generated projects target the Chenile version in the configuration’s <strong>chenileVersion</strong>, which defaults to the latest released Chenile. Change it with a config file (<strong>-c</strong>, or <strong>-e</strong> to create one). A blueprint that needs a newer Chenile says so with <strong>sinceVersion</strong> and refuses an older <strong>chenileVersion</strong>. jgen’s own libraries are published as <strong>org.chenile.jgen:jgen-base</strong> and <strong>org.chenile.jgen:jgen-ext-pebble</strong>.</p>
+<p>Since 2.5.1, jgen has its own version line and release cadence, separate from Chenile’s (2.1.<em>x</em>); 2.5.1 follows 2.1.35. jgen depends only on released Chenile versions. Generated projects target the Chenile version in the configuration’s <strong>chenileVersion</strong>, which defaults to the latest released Chenile. Change it in a configuration (<strong>-e</strong> to create one, <strong>-c</strong> to use it; see <strong>CONFIGURATION</strong>). A blueprint that needs a newer Chenile says so with <strong>sinceVersion</strong> and refuses an older <strong>chenileVersion</strong>. jgen’s own libraries are published as <strong>org.chenile.jgen:jgen-base</strong> and <strong>org.chenile.jgen:jgen-ext-pebble</strong>.</p>
 <h2 id="see-also">SEE ALSO</h2>
 <p><strong>stm-cli</strong>(1), <strong>java</strong>(1), <strong>git-diff</strong>(1), <strong>mvn</strong>(1)</p>
 <p>The JGen documentation: <a href="https://jgen.chenile.org" class="uri">https://jgen.chenile.org</a>. Chenile: <a href="https://chenile.org" class="uri">https://chenile.org</a>.</p>

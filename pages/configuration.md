@@ -2,7 +2,7 @@
 title: "Configuration & versions"
 eyebrow: "Getting started"
 permalink: /configuration/
-summary: "The generator config file, how ${…} placeholders resolve, and how sinceVersion gates a blueprint against the configured Chenile runtime."
+summary: "Where configurations live (~/.jgen/configs), the special default, how ${…} placeholders resolve, and how sinceVersion gates a blueprint against the configured Chenile runtime."
 ---
 
 ## The config file
@@ -17,8 +17,35 @@ that most blueprints share, including:
   [creates a Git repository](/authoring/#generating-a-git-repository-initgit)
 
 These config values are **merged into the runtime input map before template rendering**, so templates can
-reference both blueprint inputs and global defaults. You can supply your own config with `-c`, and interactive
-mode offers any config files it finds in a local `config/` folder.
+reference both blueprint inputs and global defaults.
+
+## Where configurations live
+
+<span class="pill">2.5.4</span>
+
+Your configurations live in one place, `~/.jgen/configs/` (under `JGEN_HOME_DIR` if set), so they work from any
+folder. `-c` and `-e` take a **name**, which means `~/.jgen/configs/<name>.json` (`.json` is optional), or an
+**absolute path** for a configuration kept elsewhere, such as in a project's repository. Relative paths such as
+`./acme.json` are refused, so there is never a question of which `acme.json` was meant.
+
+```bash
+jgen -e default        # ~/.jgen/configs/default.json: used by every run without -c
+jgen -e acme           # ~/.jgen/configs/acme.json, a copy of the bundled config to edit
+jgen -c acme -f orders/input-file.json
+jgen -c /work/team/jgen.json -f orders/input-file.json
+```
+
+- **`default` is special.** When `~/.jgen/configs/default.json` exists, every run without `-c` uses it; otherwise
+  JGen uses the bundled config. Create it once with `jgen -e default` and set your package segments and Chenile
+  version there.
+- **`-e` never overwrites.** An existing configuration is refused; edit it instead.
+- **`-e` with `-g`** writes the configuration first and builds the sample input from it, unless `-c` names
+  another configuration: `jgen -e acme -g chenile-service -o orders`.
+- **Interactive mode** offers the configurations in `~/.jgen/configs/`, default first, when there is more than
+  one to choose from and `-c` was not given.
+- **JGen says which one it used:** every run prints `Using the configuration …` or `Using the bundled
+  configuration`.
+- **Regeneration** (`jgen -r`) uses the configuration recorded in the project unless `-c` names another.
 
 ## `${…}` placeholder substitution
 

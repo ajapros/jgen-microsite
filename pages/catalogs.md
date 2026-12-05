@@ -11,10 +11,10 @@ A `github:` reference names a blueprint precisely, but you have to know it. A **
 those references, so people can write what they mean:
 
 ```bash
-jgen --search terraform                 # find blueprints by name, description or tag
-jgen -g terraform -o tf.json            # the latest version
-jgen -g terraform@1.2.0 -o tf.json      # a specific version
-jgen -g acme/terraform -o tf.json       # the entry in the catalog called "acme"
+jgen --search terraform                 # find blueprints, installed or in catalogs, by name, description or tag
+jgen -g terraform -o tf                 # the latest version
+jgen -g terraform@1.2.0 -o tf           # a specific version
+jgen -g acme/terraform -o tf            # the entry in the catalog called "acme"
 ```
 
 ## How a name is resolved
@@ -77,7 +77,7 @@ Any GitHub repository with a `catalog.json` at the root of its default branch is
 | Key | Meaning |
 | --- | --- |
 | `source` | required: `github:owner/repo`, a jar release or a template-only repository |
-| `description`, `tags` | shown and matched by `jgen --search` |
+| `description`, `tags` | shown and matched by `jgen --search` (which also searches installed blueprints) |
 | `versions` | optional pins: a listed version's SHA-256 is enforced like a `#sha256:` pin (`jgen --fetch` prints it) |
 | `blueprint` | optional: which blueprint to use when the source holds several |
 

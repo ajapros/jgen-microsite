@@ -284,10 +284,10 @@ for any blueprint.
 
 ```bash
 brew install ajapros/jgen-tap/jgen          # or: jbang app install jgen@rajakolluru/chenile-gen
-jgen -g chenile-service -o orders.json       # emit a sample input
-jgen -f orders.json                          # generate ./output/orders
+jgen -g chenile-service -o orders            # emit a sample input into ./orders
+jgen -f orders/input-file.json               # generate ./output/orders
 ```
 
-Then emit the input for a new blueprint with `jgen -g jgen-blueprint`, generate it, and follow
+Then emit the input for a new blueprint with `jgen -g jgen-blueprint -o new-blueprint`, generate it, and follow
 [Write your own blueprint](/authoring/). If you cut a pattern for a fabric that is not Chenile at all, I would love to
 hear about it.

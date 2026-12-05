@@ -2,11 +2,11 @@
 title: "Blueprint catalogue"
 eyebrow: "Blueprints"
 permalink: /blueprints/
-summary: "The fourteen built-in blueprints — what each generates, its key inputs, and the minimum Chenile version it targets."
+summary: "The fifteen built-in blueprints — what each generates, its key inputs, and the minimum Chenile version it targets."
 ---
 
 Each blueprint name below is the value you pass to `-g` and put in the `blueprint` field of an input file. The
-safest way to learn any one of them is `jgen -g <name> -o input.json`, which writes a sample showing every field
+safest way to learn any one of them is `jgen -g <name> -o <folder>`, which writes `<folder>/input-file.json`, a sample showing every field
 it expects. Every blueprint also accepts an optional `super_pom` and `dependencies` (see
 [Composable blueprints](/composable-blueprints/)); those two are omitted from the field lists below.
 
@@ -25,7 +25,8 @@ it expects. Every blueprint also accepts an optional `super_pom` and `dependenci
 | [`chenile-process-worker-set`](#chenile-process-worker-set) | Per-definition worker modules for a whole spec | 2.1.32 |
 | [`chenile-process-management`](#chenile-process-management) | A process server + worker deployment | 2.1.32 |
 | [`it`](#it) | An integration-test project | any |
-| [`jgen-blueprint`](#jgen-blueprint) | The skeleton of a new blueprint module | any |
+| [`jgen-blueprint`](#jgen-blueprint) | The skeleton of a new blueprint | any |
+| [`jgen-extension`](#jgen-extension) | A new extension jar (path tag, language pack, template engine) | any |
 
 ---
 
@@ -174,14 +175,41 @@ names survive into route and feature filenames.
 
 ## jgen-blueprint
 
-Generates the **skeleton of a new blueprint module** — a Maven module, a `blueprint.json` descriptor, an init
-hook class, and a Java package. It does not generate a finished blueprint; it gives you the shell to finish by
-hand. See [Write your own blueprint](/authoring/) for the full workflow.
+Generates the **skeleton of a new blueprint**: a `blueprint.json` descriptor, a starter template tree, an init
+hook class, a test, and a pom. It does not generate a finished blueprint; it gives you the shell to finish. See
+[Write your own blueprint](/authoring/) for the full workflow.
 
-**Fields:** `blueprintName` *(JAVA_IDENTIFIER)*, `destFolder`, `standaloneRepo` *(bool)* with `groupId`,
-`blueprintVersion` and `githubRepository`, `pathTag` *(bool)*, `languagePack` *(bool)*, `templateEngine` *(bool)*,
-`security` *(bool)*, `jpa` *(bool)*, `cloudSwitchEnabled` *(bool)*.
+**Fields:** `blueprintName` *(JAVA_IDENTIFIER)*, `destFolder`, `buildInJgen` *(bool)*, `standaloneRepo` *(bool)*,
+`groupId` *(JAVA_PACKAGE)*, `blueprintVersion` *(VERSION)*, `githubRepository` *(GITHUB_REPOSITORY)*, `security`
+*(bool)*, `jpa` *(bool)*, `cloudSwitchEnabled` *(bool)*.
 
-`pathTag`, `languagePack` and `templateEngine` <span class="pill">2.5.4</span> each add a working sample
-[extension](/extensions/#start-from-a-generated-skeleton) to the new blueprint: the class, its services file, a
-`requires` entry, a template that uses it and a test.
+<span class="pill">2.5.4</span> The first question, `buildInJgen` ("Will you compile this under chenile-gen/jgen",
+default `n`), decides the layout:
+
+- **`n`:** a self-contained Maven project, `bp-<blueprintName>`, that builds anywhere. `groupId` defaults to
+  `<com>.<company>.<org>` from your configuration; `blueprintVersion` is its version; `jgen-base` (the generating
+  JGen's version) is a provided dependency. `standaloneRepo` = `y` adds a README, a release workflow and a local Git
+  repository; `githubRepository` then becomes its `origin`.
+- **`y`:** a module of the chenile-gen/jgen build, with parent `org.chenile.jgen:jgen` at `${revision}`. Generate it
+  into `chenile-gen/jgen` and add it to the modules there.
+
+Either way the Java package is built from the configuration, like every other blueprint:
+`<com>.<company>.<org>.<blueprintName>`. A blueprint ships no extensions: use [`jgen-extension`](#jgen-extension).
+
+## jgen-extension
+
+<span class="pill">2.5.4</span>
+
+Generates **`jgen-ext-<extensionName>`, a jar of [extensions](/extensions/)** that exposes no blueprint: no `bp-`
+prefix and no `META-INF/blueprint.json` in `src/main`. By default it holds just a kebab-case path tag.
+
+**Fields:** `extensionName` *(JAVA_IDENTIFIER)*, `destFolder`, `buildInJgen` *(bool)*, `standaloneRepo` *(bool)*,
+`groupId` *(JAVA_PACKAGE)*, `extensionVersion` *(VERSION)*, `githubRepository` *(GITHUB_REPOSITORY)*, `pathTag`
+*(bool, default y)*, `languagePack` *(bool)*, `templateEngine` *(bool)*. At least one extension is required.
+
+Each chosen extension is a class in `<com>.<company>.<org>.<extensionName>` with its `META-INF/services` file:
+`<Name>KebabTag` (tag `<name>-kebab`), `<Name>Pack` (pack `<name>`, rule `<NAME>_LABEL`, helper `<name>Label`) and
+`<Name>TemplateEngine` (engine `<name>-subst` for `*.<name>` files). The tests use a sample blueprint,
+`<extensionName>-sample`, that lives only in `src/test/resources`: it `requires` the extensions and its templates
+use them, so `mvn test` proves them the way JGen runs them while the jar ships only the extensions. The layout
+questions work as for `jgen-blueprint`; with `buildInJgen` = `y` the project is a module like `jgen-ext-pebble`.

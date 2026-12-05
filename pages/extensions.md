@@ -2,7 +2,7 @@
 title: "Extending JGen"
 eyebrow: "Authoring blueprints"
 permalink: /extensions/
-summary: "Template engines, language packs and path tags: what each one is for, where it acts in the generation pipeline, how to write, package, install, require and test one, and how the jgen-blueprint blueprint generates working samples of all three."
+summary: "Template engines, language packs and path tags: what each one is for, where it acts in the generation pipeline, how to write, package, install, require and test one, and how the jgen-extension blueprint generates a working jar of any of the three."
 ---
 
 <span class="pill">2.5.1</span>
@@ -46,33 +46,37 @@ convention for files.
 
 <span class="pill">2.5.4</span>
 
-The `jgen-blueprint` blueprint, which writes new blueprints, can include a working sample of each kind. Answer `y`
-to any of these:
+The `jgen-extension` blueprint generates `jgen-ext-<name>`, a jar of extensions that exposes no blueprint. Choose
+any of these (at least one; the path tag is chosen by default):
 
 | Input | Generates |
 | --- | --- |
-| `pathTag` | `<Name>KebabTag`: `++key++` in a file or folder name becomes the kebab-case value of the input `key` |
+| `pathTag` (default `y`) | `<Name>KebabTag`: `++key++` in a file or folder name becomes the kebab-case value of the input `key` |
 | `languagePack` | `<Name>Pack`: a `<NAME>_LABEL` validation rule and a `<name>Label` helper |
 | `templateEngine` | `<Name>TemplateEngine`: renders `*.<name>` files, replacing <code>${key}</code> and <code>${key&#124;helper}</code> |
 
 For each one you also get:
-- its services file;
-- an entry in the new blueprint's `requires`;
-- a template that uses it: `++projectName++.md` for the tag, a `label` input with the rule plus a helper call in
-  the README for the pack, and `NOTES.md.<name>` for the engine;
-- a test that generates a project and checks the extension worked.
+- its class, in the `<com>.<company>.<org>.<name>` package from your configuration;
+- its services file under `src/main/resources/META-INF/services/`;
+- a use in the **test-only sample blueprint** `<name>-sample` (in `src/test/resources`, so it never ships): an entry
+  in its `requires`, plus `++projectName++.md` for the tag, a `label` input with the rule and a helper call in its
+  README for the pack, and `NOTES.md.<name>` for the engine;
+- a test that generates a project with the sample blueprint and checks the extension worked.
 
-For a blueprint named `demo`:
+For an extension named `demo`, with just the path tag:
 
 ```bash
-jgen -g jgen-blueprint -o input.json      # set blueprintName to demo, pathTag, languagePack, templateEngine to y
-jgen -f input.json
-cd bp-demo && mvn test                    # the generated tests load the extensions the way JGen does
+jgen -g jgen-extension -o demo-input      # set extensionName to demo in demo-input/input-file.json
+jgen -f demo-input/input-file.json
+cd output/jgen-ext-demo && mvn test       # the tests load the extension the way JGen does
+mvn package && cp target/jgen-ext-demo-*.jar ~/.jgen/blueprints/ && jgen --extensions
 ```
 
-Names are derived from the blueprint name, because extension names are global: `demo-kebab` (tag), `demo` (pack,
-with rule `DEMO_LABEL` and helper `demoLabel`) and `demo-subst` (engine, for `.demo` files). The examples below are
-those generated classes.
+The layout questions are the same as for `jgen-blueprint`: `buildInJgen` (a module of chenile-gen/jgen, like
+`jgen-ext-pebble`, or a self-contained project), then `standaloneRepo`, `groupId` and `extensionVersion`. Names are
+derived from the extension name, because extension names are global: `demo-kebab` (tag), `demo` (pack, with rule
+`DEMO_LABEL` and helper `demoLabel`) and `demo-subst` (engine, for `.demo` files). The examples below are those
+generated classes.
 
 ## Writing a path tag
 
@@ -309,8 +313,9 @@ An extension is an ordinary jar.
    or a folder named in `JGEN_BLUEPRINTS`. The launcher puts every jar in these folders on JGen's class path when it
    starts, and that is where extensions are discovered.
 
-An extension can live in the same jar as the blueprint that uses it, as the generated skeleton does, or in a jar of
-its own that several blueprints require.
+An extension can live in the same jar as a blueprint that uses it, but a jar of its own that several blueprints
+require is easier to share and version. That is what `jgen-extension` generates: the jar contains only the
+extensions.
 
 **Blueprints fetched from GitHub can't contribute extensions.** A blueprint loaded with `jgen -g github:owner/repo`
 is loaded in isolation, after start-up, so extension classes inside it aren't discovered. If it `requires` them,
@@ -349,7 +354,8 @@ A blueprint that depends on an extension says so in `blueprint.json`:
 
 The generated skeleton's test shows the pattern. Extensions on the test class path are discovered through their
 services files exactly as JGen discovers them, so a test can generate a project with a blueprint that uses them and
-assert on the result:
+assert on the result. Keep that blueprint in `src/test/resources` (`META-INF/blueprint.json` and its template folder,
+with no init hook), as `jgen-extension` does: the tests see it, and the jar doesn't expose it.
 
 ```java
 @Test void thePathTagNamesAFileAfterAnInput() throws Exception {

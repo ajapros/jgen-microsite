@@ -95,13 +95,14 @@ dependencies at:
 | `chenile-interceptor` | `<interceptorName>/pom.xml` |
 | `it` | `bdd-it-<app>/pom.xml` |
 | `jgen-blueprint` | `bp-<blueprintName>/pom.xml` |
+| `jgen-extension` | `jgen-ext-<extensionName>/pom.xml` |
 | `chenile-ecosystem` | Ecosystem root `pom.xml`; inherited by its generated children |
 
 ## CLI, portal, and programmatic callers
 
 Input files use the JSON objects and arrays shown above. Interactive CLI mode asks whether to set a parent, then
 captures its coordinates, and collects repeated dependency records. The portal exposes these types as JSON text
-areas and publishes their coordinate fields in its blueprint schema. `jgen -g <blueprint> -o input.json` emits
+areas and publishes their coordinate fields in its blueprint schema. `jgen -g <blueprint> -o <folder>` emits
 `super_pom: null` and empty dependency arrays, which can be left unchanged to use the defaults. Programmatic
 callers pass the same maps and lists through `BlueprintInputService.buildInputMap(...)` and
 `BlueprintExecutor.execute(...)`; the execution boundary validates and normalizes these types before any hook or
